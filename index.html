@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily habit tracker</title>
+<meta name="claude:search" content="A daily habit, exam preparation and deadline tracker. Track units, revision and past papers per subject with an exam countdown. Tick off habits, see streaks and the last seven days, and add deadlines or important dates with a countdown. Progress is saved privately to your account. Looks like a clean register or checklist grid.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302b;--soft:#56706a;--line:#cbdad5;--on:#0f7a63;--onink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1d1a;--card:#17292550;--ink:#e3efeb;--soft:#93ada6;--line:#2c433e;--on:#4cc9a6;--onink:#062019}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1d1a;--card:#17292550;--ink:#e3efeb;--soft:#93ada6;--line:#2c433e;--on:#4cc9a6;--onink:#062019}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 'EB Garamond',Georgia,serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1rem}
+h1{margin:0;font-size:2rem}p{color:var(--soft);margin:.25rem 0 1rem}
+.bar{height:.6rem;border-radius:1rem;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--on);transition:width .25s}
+ul{list-style:none;padding:0;margin:1rem 0}
+li{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.75rem;margin-bottom:.6rem}
+.top{display:flex;gap:.6rem;align-items:center}
+.name{flex:1;font-weight:700;overflow-wrap:anywhere}
+.streak{color:var(--soft);font-size:.85rem}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--line);border-radius:.5rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.del{border:0;color:var(--soft)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:.6rem}
+.week button{padding:.35rem 0;font-size:.75rem;line-height:1.2}
+.week button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink)}
+form{display:flex;flex-wrap:wrap;gap:.5rem}h2{font-size:1.3rem;margin:2rem 0 0}select{font:inherit;padding:.5rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg);color:var(--ink)}form button{min-height:2.7rem}.late{border-color:#d4572f;border-width:2px}.steps{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}.steps button{padding:.35rem .6rem;font-size:.8rem}.steps button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink)}li input{width:100%}.zone{display:inline-block;border-radius:1rem;padding:.1rem .6rem;font-size:.8rem;font-weight:700;color:#fff;margin-top:.4rem}.safe{background:#1d7a46}.enter{background:#97640a}.danger{background:#b83a20}#quote{color:var(--ink);font-weight:700}h1,h2{text-align:center;border-bottom:1px solid var(--line);padding-bottom:.3rem}li{border-radius:.25rem}button,input,select{border-radius:.2rem}.month{display:flex;justify-content:space-between;align-items:center;margin:.8rem 0}.month button{padding:.2rem .9rem}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.2rem;text-align:center}.cal button{min-height:3.2rem;padding:.2rem 0;font-size:.95rem;line-height:1.1}.cal button small{display:block;font-size:.65rem}.cal .now{border:2px solid var(--on);font-weight:700}.cal .mark{background:var(--on);color:var(--onink)}main{padding-top:3.5rem}#burger{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + .5rem);left:.5rem;padding:.2rem .8rem;background:var(--bg);font-size:1.3rem}#drawer{position:fixed;z-index:2;top:0;bottom:0;left:0;width:min(18rem,85vw);overflow:auto;background:var(--bg);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 3.5rem) 1rem 2rem}#drawer button{display:block;width:100%;margin:.3rem 0;padding:.4rem;text-align:left}#drawer input,#drawer textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);padding:.4rem}a{color:var(--on)}.done .name{text-decoration:line-through;color:var(--soft)}
+input{flex:1;min-width:0;font:inherit;padding:.6rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+form button{background:var(--on);color:var(--onink);padding:0 1rem;border:0}
+body{background-image:linear-gradient(var(--glow,transparent),transparent 22rem);background-repeat:no-repeat}
+body.morning{--glow:#f2c14e40}body.day{--glow:#4cc9a630}body.evening{--glow:#e07a5f38}body.night{--glow:#5b6ee140}
+button{transition:background-color .2s,color .2s,transform .1s}button:active{transform:scale(.95)}
+li{transition:box-shadow .2s,border-color .2s}li:hover{border-color:var(--on);box-shadow:0 4px 14px #0002}
+#drawer:not([hidden]){animation:slide .22s ease-out}@keyframes slide{from{transform:translateX(-100%)}}
+#quote{animation:fade .8s}@keyframes fade{from{opacity:0}}
+.bar i{transition:width .5s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+<nav id="drawer" hidden aria-label="Menu">
+<h3>Go to</h3><div id="links"></div>
+<h3>Account</h3>
+<label>Your name <input id="uname" maxlength="30"></label>
+<p id="status"></p>
+<button id="glogin">Sign in with Google</button>
+<button id="backup">Show backup code</button>
+<label>Backup code <textarea id="code" rows="4"></textarea></label>
+<button id="restore">Restore from code</button>
+</nav>
+<main>
+<p id="hello"></p><p id="clock"></p><p id="quote"></p>
+<h2>Today’s study plan</h2>
+<p><label>Study until <input id="until" type="time" value="22:00"></label></p>
+<ul id="plan"></ul>
+<h2>Focus timer</h2>
+<p id="timer" role="status">Put your phone on Do Not Disturb, then start.</p>
+<p class="steps"><button id="f25">Start 25 min</button><button id="f50">Start 50 min</button><button id="fstop">Stop</button></p>
+<h1>Exam preparation</h1>
+<p>Safe: 15+ days left. Entering danger: 8 to 14. Danger: 7 or fewer.</p>
+<p id="examsum"></p>
+<div class="bar"><i id="examfill"></i></div>
+<ul id="subjects"></ul>
+<h2>Daily habits</h2>
+<p id="today"></p>
+<p id="sum"></p>
+<div class="bar"><i id="fill"></i></div>
+<ul id="list"></ul>
+<form id="add"><input id="new" placeholder="New habit, e.g. Read 20 minutes" aria-label="New habit" maxlength="60" required><button>Add habit</button></form>
+<h2>Calendar</h2>
+<div class="month"><button id="prev" aria-label="Previous month">‹</button><strong id="mname"></strong><button id="next" aria-label="Next month">›</button></div>
+<div class="cal" id="cal"></div>
+<p id="dayinfo">Tap a date to see its details.</p>
+<h2>Deadlines and important dates</h2>
+<ul id="events"></ul>
+<form id="addev"><input id="evname" placeholder="Event, e.g. Submit assignment" aria-label="Event name" maxlength="60" required><input id="evdate" type="date" aria-label="Event date" required><select id="evtype" aria-label="Type"><option>Deadline</option><option>Important date</option></select><button>Add date</button></form>
+<h2>My links</h2>
+<ul id="linklist"></ul>
+<form id="addlink"><input id="lname" placeholder="Name, e.g. My GitHub" aria-label="Link name" maxlength="30" required><input id="lurl" type="url" placeholder="https://github.com/yourname" aria-label="Link address" required><button>Add link</button></form>
+<p id="warn" role="status"></p>
+</main>
+<script>
+const KEY='habits-v1';
+let links=[],uname='',subjects=[],habits=[],events=[],ref=null,ready=false,queued=false,saving=false;
+const STEPS=['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Revised','PYQs done'];
+const SUBJECTS=['Data Structures','COA','Cyber Security','Automation and Robotics','Technical Communication','DSTL'];
+const clean=(h,e,u)=>{
+ subjects=SUBJECTS.map(n=>{const x=(Array.isArray(u)?u:[]).find(y=>y&&y.n===n)||{};return{n,date:/^20\d\d-\d\d-\d\d$/.test(x.date)?x.date:'',done:STEPS.map((_,i)=>!!(x.done&&x.done[i]))}});
+ habits=(Array.isArray(h)?h:[]).filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,d:{...x.d}}));
+ events=(Array.isArray(e)?e:[]).filter(x=>x&&typeof x.n==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({n:x.n,date:x.date,type:x.type==='Deadline'?'Deadline':'Important date',done:!!x.done}));
+};
+function local(){
+ let h,e,u;
+ try{h=JSON.parse(localStorage.getItem(KEY));e=JSON.parse(localStorage.getItem(KEY+'-ev'));u=JSON.parse(localStorage.getItem(KEY+'-ex'))}catch(x){}
+ clean(h||['Wake up on time','Study 1 hour','Exercise','Drink enough water'].map(n=>({n,d:{}})),e,u);
+ try{setName(JSON.parse(localStorage.getItem(KEY+'-name')))}catch(x){}
+ try{setLinks(JSON.parse(localStorage.getItem(KEY+'-links')))}catch(x){setLinks()}
+}
+const daysLeft=d=>{const[y,m,x]=d.split('-').map(Number),t=new Date();return Math.round((Date.UTC(y,m-1,x)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const key=ago=>{const t=new Date();t.setDate(t.getDate()-ago);return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function streak(h){let i=h.d[key(0)]?0:1,s=0;while(h.d[key(i)]){s++;i++}return s}
+const say=t=>{$('warn').textContent=t;$('status').textContent=t};
+async function save(){
+ if(!ref){try{localStorage.setItem(KEY,JSON.stringify(habits));localStorage.setItem(KEY+'-ev',JSON.stringify(events));localStorage.setItem(KEY+'-ex',JSON.stringify(subjects));localStorage.setItem(KEY+'-name',JSON.stringify(uname));localStorage.setItem(KEY+'-links',JSON.stringify(links))}catch(e){say('This browser is blocking storage, so changes won’t be saved.')}return}
+ queued=true;if(saving)return;saving=true;
+ while(queued){queued=false;say('Saving…');
+  try{await ref.set({habits,events,subjects,name:uname,links});say('Saved.')}catch(e){say('Could not save. Check your connection, then make the change again.')}
+ }
+ saving=false;
+}
+function renderExams(){
+ const list=$('subjects');list.textContent='';
+ [...subjects].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).forEach(x=>{
+  const got=x.done.filter(Boolean).length,left=STEPS.length-got,n=x.date?daysLeft(x.date):null;
+  const li=el('li',left&&n!==null&&n>=0&&n<=3?'late':''),top=el('div','top'),steps=el('div','steps');
+  top.append(el('span','name',x.n),el('span','streak',Math.round(got/STEPS.length*100)+'% ready'));
+  STEPS.forEach((t,i)=>{const b=el('button','',t);b.setAttribute('aria-pressed',x.done[i]);b.onclick=()=>{x.done[i]=!x.done[i];save();render()};steps.append(b)});
+  const date=el('input');date.type='date';date.value=x.date;date.setAttribute('aria-label','Exam date for '+x.n);
+  date.onchange=()=>{if(date.value&&date.value<'2026')return;x.date=date.value;save();render()};
+  const info=n===null?'Set the exam date below':n<0?'Exam date has passed':!left?n+' days left, all steps done':n===0?'Exam is today':n+' days left, '+left+' steps pending, about '+Math.ceil(left/n)+' a day';
+  const z=n===null||n<0?null:!left||n>14?['safe','Safe']:n>7?['enter','Entering danger']:['danger','Danger zone'];
+  if(z){li.append(top,el('span','zone '+z[0],z[1]))}else li.append(top);
+  li.append(steps,el('p','',info),date);list.append(li);
+ });
+ const all=subjects.length*STEPS.length,got=subjects.reduce((t,x)=>t+x.done.filter(Boolean).length,0);
+ const next=subjects.filter(x=>x.date&&daysLeft(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ $('examsum').textContent=Math.round(got/all*100)+'% ready overall'+(next?'. Next paper: '+next.n+', days left: '+daysLeft(next.date):'. Add your exam dates.');
+ $('examfill').style.width=got/all*100+'%';
+}
+const QUOTES=['One unit today is one less worry tomorrow.','Start with ten minutes. Momentum does the rest.','Your phone can wait. Your paper has a date.','Revise what you know, then attack what you don’t.','Small daily wins build a big score.','You do not need a perfect day, just the next session.'];
+const hm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function renderPlan(){
+ const list=$('plan');list.textContent='';
+ const now=new Date(),[h,m]=($('until').value||'22:00').split(':').map(Number),end=h*60+m;
+ let t=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
+ const queues=subjects.filter(x=>!x.date||daysLeft(x.date)>=0).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(x=>STEPS.filter((_,i)=>!x.done[i]).map(k=>x.n+': '+k));
+ const tasks=[];for(let i=0;i<STEPS.length;i++)queues.forEach(q=>q[i]&&tasks.push(q[i]));
+ for(const task of tasks){if(t+50>end)break;const li=el('li');li.append(el('span','name',hm(t)+' to '+hm(t+50)),el('p','',task));list.append(li);t+=60}
+ if(!list.children.length)list.append(el('li','',tasks.length?'No full 50 minute slot left today. Rest, or move the end time.':'All exam steps are done.'));
+}
+let endAt=0;
+const focus=min=>{endAt=Date.now()+min*6e4;tick()};
+function tick(){
+ const now=new Date(),hr=now.getHours();
+ document.body.className=hr<5?'night':hr<12?'morning':hr<17?'day':hr<21?'evening':'night';
+ $('clock').textContent=now.toLocaleString('en-IN',{dateStyle:'full',timeStyle:'short'});
+ $('quote').textContent=QUOTES[Math.floor(now/6e5)%QUOTES.length];
+ if(!endAt)return;
+ const left=Math.ceil((endAt-now)/1000);
+ if(left<=0){endAt=0;$('timer').textContent='Session complete. Take a 10 minute break.';return}
+ $('timer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left. Stay with one topic.';
+}
+$('f25').onclick=()=>focus(25);$('f50').onclick=()=>focus(50);
+$('fstop').onclick=()=>{endAt=0;$('timer').textContent='Timer stopped.'};
+$('until').onchange=()=>ready&&renderPlan();
+tick();setInterval(tick,1000);setInterval(()=>{if(ready){renderPlan();renderCal()}},60000);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let view=new Date();view.setDate(1);
+function renderCal(){
+ const g=$('cal');g.textContent='';
+ const y=view.getFullYear(),m=view.getMonth(),today=iso(new Date());
+ $('mname').textContent=view.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ $('today').textContent='Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>g.append(el('span','streak',d)));
+ for(let i=new Date(y,m,1).getDay();i;i--)g.append(el('span'));
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+  const day=iso(new Date(y,m,n));
+  const marks=events.filter(v=>v.date===day).map(v=>v.type+': '+v.n+(v.done?' (completed)':'')).concat(subjects.filter(x=>x.date===day).map(x=>'Exam: '+x.n));
+  const done=habits.filter(h=>h.d[y+'-'+(m+1)+'-'+n]).length;
+  const b=el('button',(marks.length?'mark ':'')+(day===today?'now':''),n);
+  const note=marks.length?'● '+marks.length:done?'✓ '+done:'';
+  if(note)b.append(el('small','',note));
+  b.setAttribute('aria-label',day+', '+done+' habits done'+(marks.length?', '+marks.join(', '):''));
+  b.onclick=()=>{$('dayinfo').textContent=day+'. Habits done: '+done+'. '+(marks.join('; ')||'Nothing marked.');$('evdate').value=day};
+  g.append(b);
+ }
+}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);if(ready)renderCal()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);if(ready)renderCal()};
+const DEFAULTS=[['GitHub','https://github.com'],['Gmail','https://mail.google.com'],['Google Drive','https://drive.google.com'],['LeetCode','https://leetcode.com']].map(([n,u])=>({n,u}));
+function setLinks(l){links=(Array.isArray(l)?l:DEFAULTS).filter(x=>x&&typeof x.n==='string'&&typeof x.u==='string'&&x.u.startsWith('https://')).map(x=>({n:x.n,u:x.u}))}
+function renderLinks(){
+ const list=$('linklist');list.textContent='';
+ links.forEach((x,i)=>{const li=el('li'),top=el('div','top'),a=el('a','name',x.n),del=el('button','del','✕');
+  a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';del.setAttribute('aria-label','Delete '+x.n);
+  del.onclick=()=>{links.splice(i,1);save();render()};top.append(a,del);li.append(top);list.append(li)});
+}
+$('addlink').onsubmit=e=>{e.preventDefault();const n=$('lname').value.trim(),u=$('lurl').value.trim();if(!ready||!n)return;if(!u.startsWith('https://')){say('Links must start with https://');return}links.push({n,u});e.target.reset();save();render()};
+function setName(n){uname=typeof n==='string'?n.slice(0,30):'';if(document.activeElement!==$('uname'))$('uname').value=uname;$('hello').textContent=uname?'Hello, '+uname:''}
+const openMenu=o=>{$('drawer').hidden=!o;$('burger').setAttribute('aria-expanded',o)};
+$('burger').onclick=()=>openMenu($('drawer').hidden);
+document.addEventListener('keydown',e=>e.key==='Escape'&&openMenu(false));
+document.querySelectorAll('main h1,main h2').forEach(h=>{const b=el('button','',h.textContent);b.onclick=()=>{openMenu(false);h.scrollIntoView()};$('links').append(b)});
+$('uname').onchange=()=>{if(!ready)return;setName($('uname').value.trim());save()};
+$('backup').onclick=()=>{if(!ready)return;$('code').value=JSON.stringify({habits,events,subjects,name:uname,links});$('code').select();say('Copy this code and keep it safe.')};
+$('restore').onclick=()=>{
+ const b=$('restore');if(!ready)return;
+ let v;try{v=JSON.parse($('code').value)}catch(e){}
+ if(!v||!Array.isArray(v.habits)){say('Paste a valid backup code first.');return}
+ if(b.textContent!=='Replace current progress?'){b.textContent='Replace current progress?';return}
+ b.textContent='Restore from code';clean(v.habits,v.events,v.subjects);setName(v.name);setLinks(v.links);$('code').value='';say('Restored.');save();render();
+};
+function renderEvents(){
+ const list=$('events');list.textContent='';
+ [...events].sort((a,b)=>a.done-b.done||a.date.localeCompare(b.date)).forEach(v=>{
+  const n=daysLeft(v.date),li=el('li',v.done?'done':n<=2?'late':''),top=el('div','top');
+  const tick=el('button','',v.done?'Undo':'Done');tick.onclick=()=>{v.done=!v.done;save();render()};
+  const del=el('button','del','✕');del.setAttribute('aria-label','Delete '+v.n);
+  del.onclick=()=>{if(del.textContent==='✕'){del.textContent='Delete?';return}events.splice(events.indexOf(v),1);save();render()};
+  top.append(el('span','name',v.n),tick,del);
+  const when=v.done?'Completed':n<0?-n+(n===-1?' day':' days')+' overdue':n===0?'Today':n===1?'Tomorrow':n+' days left';
+  li.append(top,el('span','streak',v.type+', '+v.date+', '+when));list.append(li);
+ });
+ if(!events.length)list.append(el('li','','No dates yet. Add your next exam or deadline below.'));
+}
+function render(){
+ if(!ready)return;
+ renderExams();
+ renderPlan();
+ renderCal();
+ renderEvents();
+ renderLinks();
+ const list=$('list');list.textContent='';
+ habits.forEach((h,i)=>{
+  const li=el('li'),top=el('div','top'),week=el('div','week');
+  const del=el('button','del','✕');del.setAttribute('aria-label','Delete '+h.n);
+  del.onclick=()=>{if(del.textContent==='✕'){del.textContent='Delete?';return}habits.splice(i,1);save();render()};
+  top.append(el('span','name',h.n),el('span','streak',streak(h)+' day streak'),del);
+  for(let a=6;a>=0;a--){
+   const k=key(a),t=new Date();t.setDate(t.getDate()-a);
+   const b=el('button','',a?t.toLocaleDateString('en',{weekday:'short'}):'Today');
+   b.append(el('br'),document.createTextNode(t.getDate()));
+   b.setAttribute('aria-pressed',!!h.d[k]);
+   b.onclick=()=>{h.d[k]?delete h.d[k]:h.d[k]=1;save();render()};
+   week.append(b);
+  }
+  li.append(top,week);list.append(li);
+ });
+ const done=habits.filter(h=>h.d[key(0)]).length;
+ $('sum').textContent=habits.length?done+' of '+habits.length+' done today':'Add your first habit below.';
+ $('fill').style.width=(habits.length?done/habits.length*100:0)+'%';
+}
+$('add').onsubmit=e=>{e.preventDefault();if(!ready)return;const n=$('new').value.trim();if(n){habits.push({n,d:{}});$('new').value='';save();render()}};
+$('addev').onsubmit=e=>{e.preventDefault();const n=$('evname').value.trim(),date=$('evdate').value;if(!ready||!n||!date)return;events.push({n,date,type:$('evtype').value,done:false});e.target.reset();save();render()};
+document.addEventListener('visibilitychange',render);
+async function start(){
+ $('sum').textContent='Loading your progress…';
+ let db=null,id=null;
+ try{if(window.claude){db=await window.claude.use('db');const user=await window.claude.use('user');id=user&&await user.id()}}catch(e){}
+ if(!db||!id){local();ready=true;render();say('Progress is saved in this browser.');return}
+ const doc=db.doc('data/users/'+id+'/tracker');
+ const timer=setTimeout(()=>say('Still loading. Check your connection.'),10000);
+ doc.onSnapshot(snap=>{
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
+  clearTimeout(timer);ref=doc;
+  if(saving)return;
+  if(snap.exists){const v=snap.data();clean(v.habits,v.events,v.subjects);setName(v.name);setLinks(v.links)}else if(!ready)local();
+  ready=true;say('Saved.');render();
+ },()=>{clearTimeout(timer);say('Could not load your progress. Reopen the page to try again.')});
+}
+start();
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{"manifest_version":3,"name":"Study Focus","version":"1.0","permissions":["declarativeNetRequest","contentSettings","storage"],
+"action":{"default_popup":"popup.html"},
+"content_scripts":[{"matches":["https://www.youtube.com/*"],"js":["youtube.js"]}]}
